@@ -48,23 +48,23 @@
     <h1>The Reading Room</h1>
     <p class="login-sub">Sign in to manage the catalog</p>
 
-    <form id="loginForm" class="login-form">
-      <input type="text" id="loginUsername" placeholder="Username" autocomplete="username" required>
+    <form id="loginForm" class="login-form" novalidate>
+      <input type="text" id="loginUsername" placeholder="Username" autocomplete="username" maxlength="40" required>
       <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
       <button type="submit" class="btn-primary full-width">Sign in</button>
-      <p class="login-error" id="loginError"></p>
+      <p class="login-error" id="loginError" role="alert"></p>
     </form>
 
-    <button class="link-btn" id="showRegister">Create an account instead</button>
+    <button class="link-btn" id="showRegister" type="button">Create an account instead</button>
 
-    <form id="registerForm" class="login-form hidden">
-      <input type="text" id="regUsername" placeholder="Choose a username" required>
-      <input type="email" id="regEmail" placeholder="Email" required>
-      <input type="password" id="regPassword" placeholder="Choose a password (min 4 chars)" required minlength="4">
+    <form id="registerForm" class="login-form hidden" novalidate>
+      <input type="text" id="regUsername" placeholder="Choose a username" autocomplete="username" maxlength="40" required>
+      <input type="email" id="regEmail" placeholder="Email" autocomplete="email" maxlength="120" required>
+      <input type="password" id="regPassword" placeholder="Choose a password (min 4 chars)" autocomplete="new-password" required minlength="4">
       <button type="submit" class="btn-primary full-width">Create account</button>
-      <p class="login-error" id="registerError"></p>
+      <p class="login-error" id="registerError" role="alert"></p>
     </form>
-    <button class="link-btn hidden" id="showLogin">Back to sign in</button>
+    <button class="link-btn hidden" id="showLogin" type="button">Back to sign in</button>
 
     <p class="hint demo-hint">Demo login — <strong>admin</strong> / <strong>admin123</strong></p>
   </div>
@@ -83,15 +83,15 @@
   </div>
   <div class="topbar-right">
     <div class="db-status" id="dbStatus">
-      <span class="dot ready" id="dbDot"></span>
-      <span id="dbStatusText">SQLite ready</span>
+      <span class="dot" id="dbDot"></span>
+      <span id="dbStatusText">Starting SQLite…</span>
     </div>
     <div class="user-chip" id="userChip">
       <span class="user-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>
       </span>
       <span id="userChipName">—</span>
-      <button class="link-btn" id="logoutBtn">Log out</button>
+      <button class="link-btn" id="logoutBtn" type="button">Log out</button>
     </div>
   </div>
 </header>
@@ -109,6 +109,7 @@
 
   <!-- DASHBOARD -->
   <section class="panel active" id="panel-dashboard">
+    <div class="feedback hidden" id="dashboardFeedback" role="status" aria-live="polite"></div>
     <div class="stat-row">
       <div class="stat-card">
         <svg class="stat-icon" viewBox="0 0 24 24"><path d="M4 4h7v16l-3.5-2L4 20V4z" fill="none" stroke="var(--forest)" stroke-width="1.6"/><path d="M13 4h7v16l-3.5-2-3.5 2V4z" fill="none" stroke="var(--brass)" stroke-width="1.6"/></svg>
@@ -145,13 +146,14 @@
   <section class="panel" id="panel-books">
     <div class="index-card">
       <h2>Add a book</h2>
-      <form id="bookForm" class="form-grid">
-        <input type="text" id="bookTitle" placeholder="Title" required>
-        <input type="text" id="bookAuthor" placeholder="Author" required>
-        <input type="text" id="bookCallNumber" placeholder="Call number (e.g. 813.54 ATW)" required>
-        <input type="number" id="bookCopies" placeholder="Copies" min="1" value="1" required>
+      <form id="bookForm" class="form-grid" novalidate>
+        <input type="text" id="bookTitle" placeholder="Title" maxlength="160" required>
+        <input type="text" id="bookAuthor" placeholder="Author" maxlength="120" required>
+        <input type="text" id="bookCallNumber" placeholder="Call number (e.g. 813.54 ATW)" maxlength="40" required>
+        <input type="number" id="bookCopies" placeholder="Copies" min="1" max="9999" step="1" value="1" required>
         <button type="submit" class="btn-primary">Catalog book</button>
       </form>
+      <div class="feedback hidden" id="bookFeedback" role="status" aria-live="polite"></div>
     </div>
 
     <div class="index-card">
@@ -168,11 +170,12 @@
   <section class="panel" id="panel-members">
     <div class="index-card">
       <h2>Register a member</h2>
-      <form id="memberForm" class="form-grid">
-        <input type="text" id="memberName" placeholder="Full name" required>
-        <input type="email" id="memberEmail" placeholder="Email" required>
+      <form id="memberForm" class="form-grid" novalidate>
+        <input type="text" id="memberName" placeholder="Full name" maxlength="120" required>
+        <input type="email" id="memberEmail" placeholder="Email" maxlength="120" required>
         <button type="submit" class="btn-primary">Register</button>
       </form>
+      <div class="feedback hidden" id="memberFeedback" role="status" aria-live="polite"></div>
     </div>
 
     <div class="index-card">
@@ -188,11 +191,12 @@
   <section class="panel" id="panel-circulation">
     <div class="index-card">
       <h2>Issue a book</h2>
-      <form id="issueForm" class="form-grid">
+      <form id="issueForm" class="form-grid" novalidate>
         <select id="issueBook" required></select>
         <select id="issueMember" required></select>
         <button type="submit" class="btn-primary">Stamp out</button>
       </form>
+      <div class="feedback hidden" id="circulationFeedback" role="status" aria-live="polite"></div>
     </div>
 
     <div class="index-card">
@@ -207,8 +211,21 @@
   <!-- DATABASE VIEWER -->
   <section class="panel" id="panel-database">
     <div class="index-card">
-      <h2>Browse the database</h2>
-      <p class="hint">This is the actual SQLite database behind the app — every table, every row, live. Click a table to view it.</p>
+      <div class="db-header">
+        <div>
+          <h2>Browse the database</h2>
+          <p class="hint">This is the actual SQLite database behind the app — every table, every row, live. Click a table to view it.</p>
+        </div>
+        <div class="db-actions">
+          <button type="button" class="btn-secondary" id="resetDbBtn">Reset demo data</button>
+          <div class="reset-confirm hidden" id="resetConfirm">
+            <span>Restore sample data?</span>
+            <button type="button" class="btn-danger" id="confirmResetBtn">Confirm reset</button>
+            <button type="button" class="btn-secondary" id="cancelResetBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback hidden" id="dbFeedback" role="status" aria-live="polite"></div>
       <div class="table-chips" id="tableChips"></div>
       <div id="tableViewer" class="sql-result"></div>
     </div>
@@ -218,9 +235,12 @@
   <section class="panel" id="panel-query">
     <div class="index-card">
       <h2>Run raw SQL</h2>
-      <p class="hint">This runs directly against the in-browser SQLite database. Try: <code>SELECT * FROM books;</code></p>
+      <p class="hint">This runs directly against the in-browser SQLite database (saved to IndexedDB automatically). Try: <code>SELECT * FROM books;</code></p>
       <textarea id="sqlInput" rows="4" placeholder="SELECT * FROM books;"></textarea>
-      <button id="runSql" class="btn-primary">Execute</button>
+      <div class="sql-actions">
+        <button id="runSql" type="button" class="btn-primary">Execute</button>
+        <span class="hint sql-shortcut">Tip: press Ctrl+Enter to execute</span>
+      </div>
       <div id="sqlResult" class="sql-result"></div>
     </div>
   </section>
